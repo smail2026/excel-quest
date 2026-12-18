@@ -1,0 +1,88 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Excel Quest</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#0f1a14;color:#eaf5ee;font-family:system-ui,sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+#app{max-width:520px;margin:0 auto;padding:14px}
+h1{margin:10px 0 0;text-align:center;font-size:30px}.sub{text-align:center;color:#8fb59d;margin:4px 0 18px}
+.top{display:flex;align-items:center;gap:10px;font-size:13px}.bar{flex:1;height:10px;background:#1f3328;border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;background:#2fd072;transition:width .5s}
+.st{display:flex;justify-content:space-between;margin:12px 0;font-size:17px}
+.lvl{display:block;width:100%;margin:10px 0;padding:18px;border:0;border-radius:16px;background:#217346;color:#fff;font-size:20px;text-align:left;font-weight:700}.lvl small{display:block;font-weight:400;font-size:13px;opacity:.85;margin-top:4px}
+.card{background:#16261d;border-radius:16px;padding:14px}.card p{font-size:16px;line-height:1.4}
+.gw{overflow-x:auto;margin:8px 0}table{border-collapse:collapse;width:100%;font-size:14px}
+th{background:#1f3328;color:#8fb59d;font-weight:600}td,th{border:1px solid #2c4636;padding:6px 8px;text-align:center;min-width:44px}td{background:#101c15}
+td.tg{background:#2fd07233;outline:2px solid #2fd072;font-weight:700}
+.fx{min-height:48px;margin:10px 0;padding:12px;border-radius:10px;background:#0b130e;border:1px solid #2fd072;font-family:monospace;font-size:16px;word-break:break-all}
+.pal{display:flex;flex-wrap:wrap;gap:8px}
+.tk{border:0;border-radius:10px;padding:10px 12px;background:#2a4a38;color:#eaf5ee;font-family:monospace;font-size:15px}
+span.tk{display:inline-block;margin:2px}.tk.ok{background:#1e7a45}.tk.bad{background:#a73232}
+.row{display:flex;gap:8px;margin-top:12px}.btn{flex:1;border:0;border-radius:12px;padding:14px;font-size:16px;font-weight:700;background:#2a4a38;color:#fff}.btn.go{background:#2fd072;color:#06210f}.btn:disabled,.tk:disabled{opacity:.4}
+.ch{display:block;width:100%;margin:8px 0;padding:14px;border:0;border-radius:12px;background:#2a4a38;color:#fff;font-size:16px;text-align:left}
+.fb{margin-top:12px;padding:12px;border-radius:12px;line-height:1.45;font-size:15px}.good{background:#14502e;animation:pop .5s}.badc{background:#5a2020;animation:shake .4s}.hint{background:#4a4217}
+@keyframes pop{0%{transform:scale(.9);box-shadow:0 0 0 0 #2fd072}60%{transform:scale(1.03)}100%{box-shadow:0 0 0 18px #0000}}
+@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.big{font-size:70px;text-align:center}.c{text-align:center}code{background:#0b130e;padding:1px 5px;border-radius:5px}
+</style></head><body><div id="app"></div><script>
+const D1=[['Mes','Ventas'],['Ene',120],['Feb',90],['Mar',150],['Abr',110]];
+const DV=[['Vendedor','Ventas','Resultado'],['Ana',500],['Luis',300],['Ana',200],['Eva',400]];
+const DL=[['Cód','Producto','Precio','Buscar','Resultado'],[101,'Lápiz',5,102],[102,'Cuaderno',20],[103,'Pluma',8]];
+const DE=[['Cód','Producto','Precio','Buscar','Resultado'],[101,'Lápiz',5,999],[102,'Cuaderno',20],[103,'Pluma',8]];
+const DB=[['Vendedor','Ventas','Cliente nuevo','Bono'],['Ana',500,'Sí']];
+const Q=[
+{l:0,t:'b',p:'Escribe en <b>B6</b> la fórmula que <b>sume</b> las ventas de enero a abril.',g:D1,c:'B6',a:['=SUMA(','B2:B5',')'],o:['=SUMA(','=PROMEDIO(','B2:B5','B2;B5','A2:A5',')'],h:'Una función de suma recibe un rango: celda inicial, dos puntos y celda final.',e:'=SUMA(B2:B5) suma todo el rango de B2 a B5.'},
+{l:0,t:'b',p:'En <b>B6</b> calcula el <b>promedio</b> de las ventas.',g:D1,c:'B6',a:['=PROMEDIO(','B2:B5',')'],o:['=PROMEDIO(','=SUMA(','=MAX(','B2:B5','B1:B5',')'],h:'Cuidado: el rango no debe incluir el encabezado de texto.',e:'=PROMEDIO(B2:B5) divide la suma entre la cantidad de datos.'},
+{l:0,t:'b',p:'En <b>B6</b> obtén la <b>venta más alta</b>.',g:D1,c:'B6',a:['=MAX(','B2:B5',')'],o:['=MAX(','=MIN(','=SUMA(','B2:B5','A2:A5',')'],h:'MAX devuelve el valor mayor; MIN el menor.',e:'=MAX(B2:B5) devuelve 150.'},
+{l:0,t:'b',p:'En <b>B6</b> obtén la <b>venta más baja</b>.',g:D1,c:'B6',a:['=MIN(','B2:B5',')'],o:['=MAX(','=MIN(','=PROMEDIO(','B2:B5','B2:B6',')'],h:'Es la función contraria a MAX.',e:'=MIN(B2:B5) devuelve 90.'},
+{l:0,t:'b',p:'En <b>B6</b> cuenta <b>cuántos meses</b> tienen un número de ventas.',g:D1,c:'B6',a:['=CONTAR(','B2:B5',')'],o:['=CONTAR(','=CONTARA(','=SUMA(','B2:B5','A2:A5',')'],h:'CONTAR solo cuenta celdas con números. En la columna A hay texto.',e:'=CONTAR(B2:B5) devuelve 4 porque hay cuatro números.'},
+{l:0,t:'c',p:'¿En qué celda está el valor <b>150</b>?',g:D1,o:['A4','B4','B3','D2'],a:'B4',h:'La columna se escribe primero y luego la fila.',e:'150 está en la columna B, fila 4: B4.'},
+{l:0,t:'c',p:'¿Qué atajo de teclado <b>deshace</b> la última acción?',o:['Ctrl+Z','Ctrl+Y','Ctrl+G','Ctrl+B'],a:'Ctrl+Z',h:'Está junto a la X y la C en el teclado.',e:'Ctrl+Z deshace; Ctrl+Y rehace.'},
+{l:1,t:'b',p:'En <b>C2</b> escribe "Meta" si B2 es <b>mayor o igual a 400</b>; si no, "No".',g:DV,c:'C2',a:['=SI(','B2>=400',';','"Meta"',';','"No"',')'],o:['=SI(','B2>=400','B2>400',';','"Meta"','"No"',')'],h:'SI(condición; si_verdadero; si_falso). Fíjate en el "o igual".',e:'=SI(B2>=400;"Meta";"No"). Con 500 devuelve Meta.'},
+{l:1,t:'b',p:'En <b>C6</b> cuenta cuántas veces aparece <b>"Ana"</b> en la columna Vendedor.',g:DV,c:'C6',a:['=CONTAR.SI(','A2:A5',';','"Ana"',')'],o:['=CONTAR.SI(','=CONTAR(','A2:A5','B2:B5',';','"Ana"',')'],h:'CONTAR.SI(rango; criterio). El rango es donde buscas el nombre.',e:'=CONTAR.SI(A2:A5;"Ana") devuelve 2.'},
+{l:1,t:'b',p:'En <b>C6</b> suma las ventas <b>solo de "Ana"</b>.',g:DV,c:'C6',a:['=SUMAR.SI(','A2:A5',';','"Ana"',';','B2:B5',')'],o:['=SUMAR.SI(','=SUMA(','A2:A5','B2:B5',';','"Ana"',')'],h:'SUMAR.SI(rango_criterio; criterio; rango_suma).',e:'=SUMAR.SI(A2:A5;"Ana";B2:B5) devuelve 700.'},
+{l:1,t:'b',p:'En <b>E2</b> busca el <b>precio</b> (columna 3) del código escrito en D2, con coincidencia exacta.',g:DL,c:'E2',a:['=BUSCARV(','D2',';','A2:C4',';','3',';','FALSO',')'],o:['=BUSCARV(','D2','A2:C4','3','2',';','FALSO','VERDADERO',')'],h:'BUSCARV(valor; tabla; columna; exacto). Precio es la 3.ª columna de la tabla.',e:'=BUSCARV(D2;A2:C4;3;FALSO) devuelve 20. FALSO exige coincidencia exacta.'},
+{l:1,t:'b',p:'En <b>E2</b> busca el precio del código de D2 con <b>BUSCARX</b>.',g:DL,c:'E2',a:['=BUSCARX(','D2',';','A2:A4',';','C2:C4',')'],o:['=BUSCARX(','=BUSCARV(','D2','A2:A4','B2:B4','C2:C4',';',')'],h:'BUSCARX(valor; dónde_buscar; qué_devolver). No necesita número de columna.',e:'=BUSCARX(D2;A2:A4;C2:C4) devuelve 20.'},
+{l:2,t:'b',p:'En <b>D2</b> escribe "Bono" solo si B2 es <b>≥ 400 Y</b> C2 es "Sí"; si no, "No".',g:DB,c:'D2',a:['=SI(','Y(','B2>=400',';','C2="Sí"',')',';','"Bono"',';','"No"',')'],o:['=SI(','Y(','O(','B2>=400','C2="Sí"',';','"Bono"','"No"',')'],h:'Y(...) va dentro de SI como condición y exige que ambas se cumplan.',e:'=SI(Y(B2>=400;C2="Sí");"Bono";"No"). Y requiere todas las condiciones; O solo una.'},
+{l:2,t:'b',p:'En <b>E2</b> busca el precio del código D2 (999 no existe) y, si hay error, muestra "No existe".',g:DE,c:'E2',a:['=SI.ERROR(','BUSCARV(','D2',';','A2:C4',';','3',';','FALSO',')',';','"No existe"',')'],o:['=SI.ERROR(','=SI(','BUSCARV(','D2','A2:C4','3','FALSO','"No existe"',';',')'],h:'SI.ERROR(valor; si_error). El valor es la función BUSCARV completa.',e:'=SI.ERROR(BUSCARV(D2;A2:C4;3;FALSO);"No existe") atrapa el #N/A y muestra tu mensaje.'},
+{l:2,t:'c',p:'<code>=BUSCARV(999;A2:C4;3;FALSO)</code> devuelve <b>#N/A</b>. ¿Por qué?',o:['El valor buscado no está en la primera columna','Se eliminó una celda referenciada','Se sumó texto con un número','La hoja está protegida'],a:'El valor buscado no está en la primera columna',h:'#N/A significa "no disponible".',e:'#N/A aparece cuando una búsqueda no encuentra el valor.'},
+{l:2,t:'c',p:'Borras la columna B y una fórmula muestra <b>#¡REF!</b>. ¿Qué significa?',o:['La fórmula apunta a una referencia que ya no existe','Dividiste entre cero','El nombre de la función está mal escrito','El número es demasiado grande'],a:'La fórmula apunta a una referencia que ya no existe',h:'REF viene de "referencia".',e:'#¡REF! indica una referencia inválida, por ejemplo una celda o columna eliminada.'},
+{l:2,t:'c',p:'<code>=A1+B1</code> con A1 = "hola" muestra <b>#¡VALOR!</b>. ¿Causa?',o:['Se usa un operador matemático con texto','El rango es demasiado grande','Falta cerrar un paréntesis','La celda está oculta'],a:'Se usa un operador matemático con texto',h:'Piensa en qué tipo de dato es "hola".',e:'#¡VALOR! aparece cuando el tipo de dato no es el esperado, como sumar texto.'},
+{l:2,t:'c',p:'En una <b>tabla dinámica</b>, ¿en qué área colocas el campo que quieres <b>sumar</b> (por ejemplo, Ventas)?',o:['Valores','Filas','Columnas','Filtros'],a:'Valores',h:'Filas y Columnas agrupan; otra área calcula.',e:'El área Valores aplica Suma, Promedio, Cuenta, etc. Filas y Columnas agrupan los datos.'},
+{l:2,t:'c',p:'Cambiaste los datos originales. ¿Cómo <b>actualizas</b> la tabla dinámica?',o:['Clic derecho > Actualizar (Alt+F5)','Se actualiza sola siempre','Reescribir las fórmulas','Guardar y cerrar'],a:'Clic derecho > Actualizar (Alt+F5)',h:'Las tablas dinámicas guardan una copia en caché.',e:'La tabla dinámica no se recalcula sola: usa Actualizar (Alt+F5).'}
+];
+const $=s=>document.querySelector(s),esc=t=>String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const sh=a=>a.map(x=>[Math.random(),x]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]);
+let S={xp:0,b:[]};try{S=JSON.parse(localStorage.getItem('eq'))||S}catch(e){}
+const save=()=>{try{localStorage.setItem('eq',JSON.stringify(S))}catch(e){}};
+const LV=['Básico','Intermedio','Avanzado'],IC=['🥉','🥈','🥇'];let R=null;
+function xpbar(){return `<div class=top><b>Nv ${Math.floor(S.xp/100)+1}</b><div class=bar><i style="width:${S.xp%100}%"></i></div><span>${S.xp} XP</span></div>`}
+function menu(){R=null;$('#app').innerHTML=xpbar()+'<h1>📊 Excel Quest</h1><p class=sub>Aprende Excel jugando</p>'+LV.map((n,i)=>`<button class=lvl onclick=start(${i})>${IC[i]} ${n}<small>${S.b.includes(i)?'Insignia obtenida ✅':Q.filter(q=>q.l==i).length+' retos · 3 vidas'}</small></button>`).join('')}
+function start(l){R={l,qs:Q.filter(q=>q.l==l),i:0,lives:3,combo:0,gain:0};next0()}
+function next0(){const q=R.qs[R.i];R.opts=sh(q.o);R.sel=[];R.ans=false;R.hint=false;R.fb='';draw()}
+function grid(q){let tc=-1,tr=-1;if(q.c){const m=q.c.match(/([A-Z])(\d+)/);tc=m[1].charCodeAt(0)-65;tr=+m[2]}
+const nr=Math.max(q.g.length,tr),nc=Math.max(q.g[0].length,tc+1);let h='<div class=gw><table><tr><th></th>';
+for(let c=0;c<nc;c++)h+=`<th>${String.fromCharCode(65+c)}</th>`;h+='</tr>';
+for(let r=1;r<=nr;r++){h+=`<tr><th>${r}</th>`;for(let c=0;c<nc;c++){const t=c==tc&&r==tr,v=(q.g[r-1]||[])[c];h+=`<td class="${t?'tg':''}">${t?'?':(v===undefined?'':esc(v))}</td>`}h+='</tr>'}return h+'</table></div>'}
+function draw(){const q=R.qs[R.i],d=R.ans;
+let h=xpbar()+`<div class=st><span>${'❤️'.repeat(R.lives)+'🖤'.repeat(3-R.lives)}</span><span>🔥 x${R.combo}</span><span>${R.i+1}/${R.qs.length}</span></div><div class=card><b>${IC[R.l]} ${LV[R.l]}</b><p>${q.p}</p>${q.g?grid(q):''}`;
+if(q.t=='b'){h+=`<div class=fx>${R.sel.map(esc).join('')||'<i>Toca las piezas para armar la fórmula…</i>'}</div><div class=pal>${R.opts.map((t,i)=>`<button class=tk ${d?'disabled':''} onclick=add(${i})>${esc(t)}</button>`).join('')}</div>
+<div class=row><button class=btn ${d?'disabled':''} onclick=hint()>💡 Pista</button><button class=btn ${d?'disabled':''} onclick="R.sel.pop();draw()">⌫</button><button class="btn go" ${d||!R.sel.length?'disabled':''} onclick=check()>Comprobar</button></div>`}
+else{h+=R.opts.map((t,i)=>`<button class=ch ${d?'disabled':''} onclick=pick(${i})>${esc(t)}</button>`).join('')+`<div class=row><button class=btn ${d?'disabled':''} onclick=hint()>💡 Pista</button></div>`}
+h+='</div>'+(R.hint&&!d?`<div class="fb hint">💡 ${q.h}</div>`:'')+R.fb;$('#app').innerHTML=h}
+function add(i){R.sel.push(R.opts[i]);draw()}
+function hint(){R.hint=true;draw()}
+function pick(i){const q=R.qs[R.i],u=R.opts[i];judge(u===q.a,u===q.a?'':`<br>Elegiste «${esc(u)}». La respuesta correcta es: <b>${esc(q.a)}</b>.`)}
+function check(){const q=R.qs[R.i],u=R.sel,a=q.a,ok=u.join('')===a.join('');let m='';
+if(!ok){const k=u.findIndex((t,j)=>t!==a[j]);const tk=u.map((t,j)=>`<span class="tk ${t===a[j]?'ok':'bad'}">${esc(t)}</span>`).join('');
+const why=k<0?`Vas bien, pero faltan piezas: sigue con «${esc(a[u.length])}».`:k>=a.length?'Sobran piezas al final.':`La pieza ${k+1} está mal: esperabas «${esc(a[k])}» y pusiste «${esc(u[k])}».`;
+m=`<br>${tk}<br>${why}<br>Corrección: <code>${esc(a.join(''))}</code>`}judge(ok,m)}
+function judge(ok,m){const q=R.qs[R.i];R.ans=true;let f;
+if(ok){R.combo++;const g=(R.hint?5:10)+(R.combo>1?(R.combo-1)*2:0);S.xp+=g;R.gain+=g;save();f=`<div class="fb good">✅ ¡Correcto! +${g} XP${R.combo>1?' · combo x'+R.combo:''}<br>${q.e}</div>`}
+else{R.lives--;R.combo=0;f=`<div class="fb badc">❌ Casi.${m}<br><br>${q.e}</div>`}
+R.fb=f+`<div class=row><button class="btn go" onclick=nxt()>Siguiente ➜</button></div>`;draw()}
+function nxt(){if(R.lives<=0)return end(false);if(R.i>=R.qs.length-1)return end(true);R.i++;next0()}
+function end(w){let h=xpbar();if(w){S.xp+=30;R.gain+=30;if(!S.b.includes(R.l))S.b.push(R.l);save();h=xpbar()+`<div class=big>${IC[R.l]}</div><h1>¡Nivel ${LV[R.l]} completado!</h1><p class=c>Insignia desbloqueada · +${R.gain} XP · ${R.lives} ❤️ restantes</p>`}
+else h+=`<div class=big>💔</div><h1>Sin vidas</h1><p class=c>Ganaste ${R.gain} XP. ¡Repasa las pistas y vuelve a intentarlo!</p>`;
+$('#app').innerHTML=h+`<div class=row><button class=btn onclick=menu()>Menú</button><button class="btn go" onclick=start(${R.l})>Jugar de nuevo</button></div>`}
+menu();
+</script></body></html>
